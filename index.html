@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>交接盒 · 光影摄影社</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0E6;
+    --bg-alt: #EBE3D3;
+    --ink: #1A1714;
+    --ink-soft: #4A4238;
+    --ink-mute: #8B7F6E;
+    --accent: #C8553D;
+    --accent-soft: #E8A598;
+    --line: #1A1714;
+    --card: #FFFCF5;
+    --ok: #4A6B3A;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--ink); font-family: "Noto Sans SC", -apple-system, sans-serif; }
+  body { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; position: relative; overflow-x: hidden; }
+  body::before {
+    content: ""; position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background-image: radial-gradient(rgba(26,23,20,0.04) 1px, transparent 1px);
+    background-size: 16px 16px; pointer-events: none; z-index: 0;
+  }
+  .serif { font-family: "Noto Serif SC", serif; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* 顶部 */
+  header {
+    padding: 28px 24px 20px; position: relative; z-index: 1;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .tag::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  h1.title { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; }
+  .subtitle { color: var(--ink-soft); margin-top: 8px; font-size: 14px; }
+
+  /* 上一任的话 */
+  .notes {
+    margin: 20px 24px; padding: 20px; position: relative; z-index: 1;
+    background: var(--ink); color: var(--bg); border-radius: 2px;
+    transform: rotate(-0.4deg);
+  }
+  .notes .label { font-size: 11px; letter-spacing: 0.15em; color: var(--accent-soft); margin-bottom: 12px; }
+  .notes p { font-family: "Noto Serif SC", serif; font-size: 15px; line-height: 1.7; margin-bottom: 8px; }
+  .notes p::before { content: "— "; color: var(--accent-soft); }
+
+  /* CTA */
+  .cta {
+    margin: 24px; padding: 18px; position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--accent); color: white; border: none; border-radius: 2px;
+    font-family: "Noto Sans SC", sans-serif; font-weight: 700; font-size: 16px;
+    width: calc(100% - 48px); cursor: pointer; box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .cta:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .cta .arrow { font-size: 20px; }
+
+  /* 段落标题 */
+  .section { padding: 12px 24px 20px; position: relative; z-index: 1; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+  }
+  .section-head .num { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--accent); font-weight: 500; }
+  .section-head h2 { font-family: "Noto Serif SC", serif; font-size: 22px; font-weight: 700; }
+
+  /* 5 步路线 */
+  .route { display: flex; flex-direction: column; gap: 10px; }
+  .route-item {
+    display: flex; gap: 14px; padding: 14px 16px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    position: relative;
+  }
+  .route-item.done { background: var(--bg-alt); }
+  .route-item.done .step-num { background: var(--ok); color: white; }
+  .step-num {
+    flex-shrink: 0; width: 32px; height: 32px; background: var(--ink); color: var(--bg);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 14px;
+  }
+  .step-body h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .step-body p { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .step-time { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-mute); margin-top: 4px; }
+
+  /* 任务卡 */
+  .task-list { display: flex; flex-direction: column; gap: 12px; }
+  .task-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden;
+  }
+  .task-head {
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    cursor: pointer; background: var(--card); user-select: none;
+  }
+  .task-head .day-badge {
+    flex-shrink: 0; font-family: "JetBrains Mono", monospace; font-weight: 700;
+    font-size: 11px; padding: 4px 8px; background: var(--ink); color: var(--bg);
+    letter-spacing: 0.05em;
+  }
+  .task-head h3 { flex: 1; font-size: 15px; font-weight: 700; }
+  .task-head .chev { color: var(--ink-mute); font-size: 14px; transition: transform 0.2s; }
+  .task-card.open .chev { transform: rotate(90deg); }
+  .task-body { display: none; padding: 0 16px 16px; border-top: 1px dashed var(--ink); padding-top: 14px; margin-top: -1px; }
+  .task-card.open .task-body { display: block; }
+  .task-field { margin-bottom: 12px; }
+  .task-field:last-child { margin-bottom: 0; }
+  .task-field .k {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .task-field .v { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .task-field.tip { background: #FFF8E8; padding: 10px 12px; border-left: 3px solid var(--accent); }
+  .task-field.tip .v { color: var(--ink); font-family: "Noto Serif SC", serif; font-style: italic; }
+
+  /* 联系人 / 文件 / 风险 / FAQ 共用列表 */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .list-item {
+    padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+  }
+  .list-item .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .list-item .name { font-weight: 700; font-size: 14px; }
+  .list-item .role { font-size: 11px; color: var(--accent); font-weight: 500; }
+  .list-item .desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .list-item .meta { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-mute); margin-top: 4px; }
+
+  /* 风险卡 */
+  .risk-item {
+    border-left: 3px solid var(--accent); padding: 12px 14px; background: var(--card);
+    border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .risk-item .scene { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .risk-item .happened { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; line-height: 1.5; }
+  .risk-item .avoid { font-size: 13px; color: var(--ok); line-height: 1.5; }
+  .risk-item .avoid::before { content: "→ "; font-weight: 700; }
+
+  /* FAQ */
+  .faq-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden;
+  }
+  .faq-q { padding: 12px 14px; cursor: pointer; font-weight: 500; font-size: 14px;
+    display: flex; justify-content: space-between; gap: 10px; user-select: none; }
+  .faq-q .qmark { color: var(--accent); font-family: "Noto Serif SC", serif; font-weight: 900; }
+  .faq-a { display: none; padding: 0 14px 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.6;
+    border-top: 1px dashed var(--ink); padding-top: 12px; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .faq-q .chev { transform: rotate(45deg); }
+  .faq-q .chev { transition: transform 0.2s; color: var(--ink-mute); }
+
+  /* 底部反馈 */
+  .feedback {
+    margin: 32px 24px 24px; padding: 20px; background: var(--ink); color: var(--bg);
+    position: relative; z-index: 1; border-radius: 2px;
+  }
+  .feedback h3 { font-family: "Noto Serif SC", serif; font-size: 18px; margin-bottom: 12px; }
+  .feedback p { font-size: 13px; color: var(--accent-soft); margin-bottom: 16px; line-height: 1.5; }
+  .feedback-btn {
+    display: block; width: 100%; padding: 14px;
+    background: var(--accent); color: white; border: none; border-radius: 2px;
+    font-family: "Noto Sans SC", sans-serif; font-weight: 700; font-size: 15px;
+    cursor: pointer; margin-bottom: 8px;
+  }
+  .feedback-btn.ghost { background: transparent; border: 1px solid var(--bg); color: var(--bg); }
+
+  /* 进度条 */
+  .progress-wrap {
+    position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+    background: var(--bg); border-top: 1px solid var(--line); padding: 12px 24px;
+    z-index: 10; display: flex; align-items: center; gap: 12px;
+  }
+  .progress-track { flex: 1; height: 6px; background: var(--bg-alt); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+  .progress-label { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+
+  /* 锚定区块 */
+  section[id] { scroll-margin-top: 12px; }
+
+  /* 加载入场 */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .rise { animation: rise 0.4s ease both; }
+
+  /* 演示用：AI 生成来源提示 */
+  .ai-source {
+    margin: 0 24px 16px; padding: 10px 12px; background: var(--bg-alt); border-radius: 2px;
+    font-size: 11px; color: var(--ink-mute); display: flex; align-items: center; gap: 8px;
+    position: relative; z-index: 1;
+  }
+  .ai-source .dot {
+    width: 6px; height: 6px; background: var(--ok); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<header class="rise">
+  <div class="tag">交接盒 · HANDOVER BOX</div>
+  <h1 class="title" id="club-name">光影摄影社</h1>
+  <p class="subtitle" id="current-status"></p>
+</header>
+
+<div class="ai-source rise">
+  <span class="dot"></span>
+  本页内容由 AI 根据上一任社长访谈生成 · 用时 12s
+</div>
+
+<div class="notes rise">
+  <div class="label">上一任留给你的 3 句话</div>
+  <div id="notes-body"></div>
+</div>
+
+<button class="cta rise" onclick="document.getElementById('route').scrollIntoView({behavior:'smooth'})">
+  <span>开始接手 · 第一周聚焦</span>
+  <span class="arrow">→</span>
+</button>
+
+<section class="section" id="route">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h2>5 步接手路线</h2>
+  </div>
+  <div class="route" id="route-list"></div>
+</section>
+
+<section class="section" id="tasks">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h2>7 天任务卡</h2>
+  </div>
+  <div class="task-list" id="task-list"></div>
+</section>
+
+<section class="section" id="contacts">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h2>关键联系人</h2>
+  </div>
+  <div class="list" id="contact-list"></div>
+</section>
+
+<section class="section" id="files">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h2>常用文件</h2>
+  </div>
+  <div class="list" id="file-list"></div>
+</section>
+
+<section class="section" id="risks">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h2>避坑提醒</h2>
+  </div>
+  <div class="list" id="risk-list"></div>
+</section>
+
+<section class="section" id="faq">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h2>FAQ</h2>
+  </div>
+  <div class="list" id="faq-list"></div>
+</section>
+
+<div class="feedback">
+  <h3>接手完成？给上一任一个反馈</h3>
+  <p>你的反馈会帮下一届做得更好。也许下一任，就是你交班的对象。</p>
+  <button class="feedback-btn" onclick="handleFeedback('done')">我已完成 5 步接手</button>
+  <button class="feedback-btn ghost" onclick="handleFeedback('share')">转发给下一任</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="progress-label"><span id="progress-num">0</span>/<span id="progress-total">5</span></div>
+</div>
+
+<script>
+const DATA = {
+  "clubName": "光影摄影社",
+  "currentStatus": "本届换届期，新学期招新已通知，器材盘点未完成",
+  "previousLeaderNotes": [
+    "别一上来就改章程，先把器材清点完，丢东西比什么都麻烦。",
+    "外拍前一晚一定再发一次群消息确认到场人数，去年有过 8 个人报名、3 个人到场的惨案。",
+    "财务的事不要拖到学期末，每次活动当天就让小李对一遍账。"
+  ],
+  "firstWeekFocus": "把器材、人、钱这三件事接清楚，活动可以下周再说。",
+  "routeSteps": [
+    { "step": 1, "title": "认识核心 5 个人", "summary": "副社、器材组长、宣传组长、财务、指导老师", "estTime": "Day 1" },
+    { "step": 2, "title": "完成器材清点", "summary": "对照器材表逐一核对，缺失立刻记录", "estTime": "Day 2-3" },
+    { "step": 3, "title": "接管社团账户与公共文档", "summary": "微信群管理员、公众号、网盘、财务表", "estTime": "Day 3" },
+    { "step": 4, "title": "确定本学期 3 场活动时间", "summary": "招新外拍、期中影展、跨社联合活动", "estTime": "Day 4-5" },
+    { "step": 5, "title": "发第一条公告", "summary": "通过公众号 + 群公告宣布换届完成，建立存在感", "estTime": "Day 7" }
+  ],
+  "dayTasks": [
+    {
+      "day": "Day 1",
+      "title": "和副社长、指导老师各喝一次咖啡",
+      "whyImportant": "副社长知道所有非正式信息（谁能用、谁不能用、上届遗留矛盾），指导老师管签字盖章。这两个人后面什么事都绕不开。",
+      "howToDo": "今天就约，别拖。30 分钟，地点选社团活动室或学校咖啡厅。带本子，听对方说，少表态。",
+      "whoToFind": "副社长：陈某某（微信群备注「光影-副社-陈」）；指导老师：刘老师（办公室在艺术楼 305，周二周四下午在）",
+      "relatedFiles": "无需文件，先听人说",
+      "previousLeaderTip": "刘老师特别在意公众号有没有挂学校 logo，挂上他什么都好商量。"
+    },
+    {
+      "day": "Day 2",
+      "title": "器材清点 - 相机和镜头",
+      "whyImportant": "光影社有 3 台社团相机、6 支镜头，上一届借出去没收回的我标在表里了。器材丢失是最容易让人不信任新社长的事。",
+      "howToDo": "打开《器材登记表 v3》，到活动室柜子里逐一核对序列号。缺的当天发群里追，超过 3 天没回的，问副社长。",
+      "whoToFind": "器材组长：王某某（备注「光影-器材-王」）。柜子钥匙在他那。",
+      "relatedFiles": "《器材登记表 v3.xlsx》在社团网盘 / 器材管理 / 文件夹",
+      "previousLeaderTip": "佳能 24-70 那支镜头上学期借给视协了，到现在没还，找视协的张某某要。"
+    },
+    {
+      "day": "Day 3",
+      "title": "接管账户和文档权限",
+      "whyImportant": "公众号、微信群管理员、网盘、财务表 —— 任何一个没交接干净，下学期一定出事。",
+      "howToDo": "1. 公众号：让上一任在后台把你加为运营者，绑定你的手机号；2. 微信群：让上一任把群主转给你；3. 网盘：把你的账号加到共享；4. 财务表：让小李把腾讯文档权限给你",
+      "whoToFind": "上一任社长本人（也就是我）+ 财务小李",
+      "relatedFiles": "公众号「光影摄影社」、网盘共享链接见交接群置顶、财务表见腾讯文档",
+      "previousLeaderTip": "公众号绑定手机号那一步，需要原管理员扫码 + 短信验证，别选周末做，腾讯客服周末不在。"
+    },
+    {
+      "day": "Day 4",
+      "title": "敲定招新外拍时间地点",
+      "whyImportant": "招新外拍是本学期第一仗，决定能不能拉到 20+ 新人。错过开学前 3 周就晚了。",
+      "howToDo": "在副社长和宣传组长的群里发起投票，候选地点：植物园 / 学校老图书馆 / 江边。定好后立刻在公众号预告。",
+      "whoToFind": "宣传组长：李某某（备注「光影-宣传-李」）负责出推文；副社长协调日期",
+      "relatedFiles": "《往届外拍场地评估.md》在网盘 / 活动归档 / 外拍",
+      "previousLeaderTip": "植物园周末要预约且限流，江边下午 4 点光线最好但安全性差，老图书馆是最稳的选择。"
+    },
+    {
+      "day": "Day 5",
+      "title": "对齐宣传节奏",
+      "whyImportant": "上届最大的教训：活动办了但没人知道。宣传必须提前 7 天开始，不是临开始前发一条。",
+      "howToDo": "和宣传组长一起做一个 30 天宣传日历，标清楚每场活动的预热推文、当天直播、活动后总结的时间点。",
+      "whoToFind": "李某某 + 副社长",
+      "relatedFiles": "《宣传日历模板.xlsx》在网盘 / 宣传 / 模板",
+      "previousLeaderTip": "公众号推文别全是九宫格照片，加 1-2 张幕后花絮阅读量能翻倍。"
+    },
+    {
+      "day": "Day 6",
+      "title": "财务对账",
+      "whyImportant": "学校每学期会查社团账。上届有一笔 800 块的器材维修没发票，被指导老师扣了，今年别再犯。",
+      "howToDo": "把上学期所有支出对一遍，缺发票的当场跟相关人补；做一个本学期预算草案。",
+      "whoToFind": "财务小李（备注「光影-财务-李」）+ 刘老师签字",
+      "relatedFiles": "腾讯文档《2024春-财务流水》",
+      "previousLeaderTip": "学校规定单笔超 500 必须刘老师事前签字，别先花再补。"
+    },
+    {
+      "day": "Day 7",
+      "title": "发换届公告，正式开始干活",
+      "whyImportant": "前 6 天是内部交接，第 7 天要让所有社员知道你是新社长。建立存在感越早越好。",
+      "howToDo": "公众号推文 + 群公告 + @全体成员。推文里写 3 件事：我是谁、本学期会做什么、招新外拍时间。",
+      "whoToFind": "宣传组长李某某出图，副社长帮转发",
+      "relatedFiles": "《换届公告模板.md》在网盘 / 模板",
+      "previousLeaderTip": "推文末尾留你的微信二维码，别只留群二维码，新人有问题更愿意私聊。"
+    }
+  ],
+  "contacts": [
+    { "name": "陈某某", "role": "副社长", "howToReach": "微信群「光影-核心」备注「光影-副社-陈」", "note": "什么都问她，比我清楚" },
+    { "name": "王某某", "role": "器材组长", "howToReach": "备注「光影-器材-王」，活动室钥匙在他那", "note": "周三周五在活动室值班" },
+    { "name": "李某某", "role": "宣传组长", "howToReach": "备注「光影-宣传-李」", "note": "公众号后台运营，推文她出" },
+    { "name": "小李（财务）", "role": "财务", "howToReach": "备注「光影-财务-李」", "note": "每月 5 号提醒她对账" },
+    { "name": "刘老师", "role": "指导老师", "howToReach": "艺术楼 305，周二周四下午", "note": "签字盖章找他，事前沟通比事后好" }
+  ],
+  "keyFiles": [
+    { "name": "器材登记表 v3", "location": "社团网盘 / 器材管理", "useCase": "每次借还器材必填" },
+    { "name": "财务流水（腾讯文档）", "location": "交接群置顶链接", "useCase": "实时更新，月底对账" },
+    { "name": "宣传日历模板", "location": "网盘 / 宣传 / 模板", "useCase": "每学期初做一次年度规划" },
+    { "name": "往届外拍场地评估", "location": "网盘 / 活动归档 / 外拍", "useCase": "选外拍地点前必看" },
+    { "name": "换届公告模板", "location": "网盘 / 模板", "useCase": "改一下日期就能用" }
+  ],
+  "riskWarnings": [
+    {
+      "scene": "器材外借",
+      "whatHappened": "上学期把 24-70 镜头借给视协一周，结果对方换了负责人，到现在没还。",
+      "howToAvoid": "外借必须签纸质单子（模板在网盘），单子上写归还日期，超期 3 天主动催。"
+    },
+    {
+      "scene": "外拍人数虚高",
+      "whatHappened": "去年江边外拍报名 18 人，实际到 6 人，租的两辆车浪费一半钱。",
+      "howToAvoid": "前一晚 21:00 群里点名确认，没回复的电话打过去，第二天人数按 70% 折算。"
+    },
+    {
+      "scene": "财务发票",
+      "whatHappened": "维修费 800 块没要发票，期末报销被刘老师退回，自己垫的。",
+      "howToAvoid": "任何支出当天就要电子发票，存到财务表对应行里。"
+    },
+    {
+      "scene": "活动审批",
+      "whatHappened": "上届跨社联合活动没提前一周报学生处，被叫停过一次。",
+      "howToAvoid": "校内活动提前 7 天、校外提前 14 天填《活动报备表》交学生处。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "器材被人借走不还怎么办？",
+      "a": "先发微信，3 天无回复打电话，再无回复让副社长出面。最后实在不行让刘老师发邮件给对方社团指导老师，没人扛得住老师对老师。"
+    },
+    {
+      "q": "招新人数没达预期？",
+      "a": "通常是宣传节奏问题。补救方案：找已加入的 5 个新人各自拉 1 个朋友试听一次外拍，转化率比海报高 3 倍。"
+    },
+    {
+      "q": "副社长和我意见不合？",
+      "a": "先听完她说什么再表态，她在社团时间比你长，多数时候她是对的。真有分歧让刘老师裁。"
+    },
+    {
+      "q": "活动经费不够？",
+      "a": "三个渠道：学生处申请（要提前 2 周）、找校友会拉赞助（联系人在通讯录「校友-赞助」分组）、向社员众筹（仅限器材类，活动经费别众筹）。"
+    },
+    {
+      "q": "公众号怎么涨粉？",
+      "a": "别买粉。最有效的是「外拍照片九宫格 + 拍摄人故事」这种内容，每条能涨 30-50。"
+    }
+  ]
+};
+
+function render() {
+  document.getElementById('club-name').textContent = DATA.clubName;
+  document.getElementById('current-status').textContent = DATA.currentStatus;
+
+  // 上一任的话
+  document.getElementById('notes-body').innerHTML =
+    DATA.previousLeaderNotes.map(n => `<p>${n}</p>`).join('');
+
+  // 5 步路线
+  const routeEl = document.getElementById('route-list');
+  routeEl.innerHTML = DATA.routeSteps.map((s, i) => `
+    <div class="route-item" data-step="${i}" onclick="toggleStep(${i})">
+      <div class="step-num">${s.step}</div>
+      <div class="step-body">
+        <h3>${s.title}</h3>
+        <p>${s.summary}</p>
+        <div class="step-time">${s.estTime}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('progress-total').textContent = DATA.routeSteps.length;
+
+  // 任务卡
+  document.getElementById('task-list').innerHTML = DATA.dayTasks.map((t, i) => `
+    <div class="task-card" onclick="toggleTask(this)">
+      <div class="task-head">
+        <div class="day-badge">${t.day}</div>
+        <h3>${t.title}</h3>
+        <span class="chev">›</span>
+      </div>
+      <div class="task-body">
+        <div class="task-field">
+          <div class="k">为什么重要</div>
+          <div class="v">${t.whyImportant}</div>
+        </div>
+        <div class="task-field">
+          <div class="k">现在怎么做</div>
+          <div class="v">${t.howToDo}</div>
+        </div>
+        <div class="task-field">
+          <div class="k">找谁</div>
+          <div class="v">${t.whoToFind}</div>
+        </div>
+        <div class="task-field">
+          <div class="k">相关资料</div>
+          <div class="v">${t.relatedFiles}</div>
+        </div>
+        <div class="task-field tip">
+          <div class="k">上一任提醒</div>
+          <div class="v">${t.previousLeaderTip}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // 联系人
+  document.getElementById('contact-list').innerHTML = DATA.contacts.map(c => `
+    <div class="list-item">
+      <div class="top"><span class="name">${c.name}</span><span class="role">${c.role}</span></div>
+      <div class="desc">${c.note}</div>
+      <div class="meta">${c.howToReach}</div>
+    </div>
+  `).join('');
+
+  // 文件
+  document.getElementById('file-list').innerHTML = DATA.keyFiles.map(f => `
+    <div class="list-item">
+      <div class="top"><span class="name">${f.name}</span></div>
+      <div class="desc">${f.useCase}</div>
+      <div class="meta">${f.location}</div>
+    </div>
+  `).join('');
+
+  // 风险
+  document.getElementById('risk-list').innerHTML = DATA.riskWarnings.map(r => `
+    <div class="risk-item">
+      <div class="scene">${r.scene}</div>
+      <div class="happened">${r.whatHappened}</div>
+      <div class="avoid">${r.howToAvoid}</div>
+    </div>
+  `).join('');
+
+  // FAQ
+  document.getElementById('faq-list').innerHTML = DATA.faq.map(f => `
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><span><span class="qmark">Q. </span>${f.q}</span><span class="chev">+</span></div>
+      <div class="faq-a">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+const completedSteps = new Set();
+function toggleStep(i) {
+  event.stopPropagation();
+  const el = document.querySelector(`[data-step="${i}"]`);
+  if (completedSteps.has(i)) {
+    completedSteps.delete(i);
+    el.classList.remove('done');
+  } else {
+    completedSteps.add(i);
+    el.classList.add('done');
+  }
+  const pct = (completedSteps.size / DATA.routeSteps.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-num').textContent = completedSteps.size;
+}
+function toggleTask(el) { el.classList.toggle('open'); }
+function toggleFaq(el) { el.classList.toggle('open'); }
+function handleFeedback(type) {
+  if (type === 'done') {
+    alert('已记录！这条反馈会发送给上一任社长。\n（演示用提示：真实版本会写入数据库或发送通知）');
+  } else {
+    if (navigator.share) {
+      navigator.share({ title: '光影摄影社 · 交接盒', text: '我刚接手社长，把这个交接页传给你', url: location.href });
+    } else {
+      navigator.clipboard?.writeText(location.href);
+      alert('链接已复制，发给下一任就行');
+    }
+  }
+}
+
+render();
+</script>
+</body>
+</html>

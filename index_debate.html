@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>交接盒 · 正言辩论社</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0E6;
+    --bg-alt: #EBE3D3;
+    --ink: #1A1714;
+    --ink-soft: #4A4238;
+    --ink-mute: #8B7F6E;
+    --accent: #C8553D;
+    --accent-soft: #E8A598;
+    --line: #1A1714;
+    --card: #FFFCF5;
+    --ok: #4A6B3A;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--ink); font-family: "Noto Sans SC", -apple-system, sans-serif; }
+  body { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; position: relative; overflow-x: hidden; }
+  body::before {
+    content: ""; position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background-image: radial-gradient(rgba(26,23,20,0.04) 1px, transparent 1px);
+    background-size: 16px 16px; pointer-events: none; z-index: 0;
+  }
+  .serif { font-family: "Noto Serif SC", serif; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* 顶部 */
+  header {
+    padding: 28px 24px 20px; position: relative; z-index: 1;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .tag::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  h1.title { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; }
+  .subtitle { color: var(--ink-soft); margin-top: 8px; font-size: 14px; }
+
+  /* 上一任的话 */
+  .notes {
+    margin: 20px 24px; padding: 20px; position: relative; z-index: 1;
+    background: var(--ink); color: var(--bg); border-radius: 2px;
+    transform: rotate(-0.4deg);
+  }
+  .notes .label { font-size: 11px; letter-spacing: 0.15em; color: var(--accent-soft); margin-bottom: 12px; }
+  .notes p { font-family: "Noto Serif SC", serif; font-size: 15px; line-height: 1.7; margin-bottom: 8px; }
+  .notes p::before { content: "— "; color: var(--accent-soft); }
+
+  /* CTA */
+  .cta {
+    margin: 24px; padding: 18px; position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--accent); color: white; border: none; border-radius: 2px;
+    font-family: "Noto Sans SC", sans-serif; font-weight: 700; font-size: 16px;
+    width: calc(100% - 48px); cursor: pointer; box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .cta:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .cta .arrow { font-size: 20px; }
+
+  /* 段落标题 */
+  .section { padding: 12px 24px 20px; position: relative; z-index: 1; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+  }
+  .section-head .num { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--accent); font-weight: 500; }
+  .section-head h2 { font-family: "Noto Serif SC", serif; font-size: 22px; font-weight: 700; }
+
+  /* 5 步路线 */
+  .route { display: flex; flex-direction: column; gap: 10px; }
+  .route-item {
+    display: flex; gap: 14px; padding: 14px 16px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    position: relative;
+  }
+  .route-item.done { background: var(--bg-alt); }
+  .route-item.done .step-num { background: var(--ok); color: white; }
+  .step-num {
+    flex-shrink: 0; width: 32px; height: 32px; background: var(--ink); color: var(--bg);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 14px;
+  }
+  .step-body h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .step-body p { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .step-time { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-mute); margin-top: 4px; }
+
+  /* 任务卡 */
+  .task-list { display: flex; flex-direction: column; gap: 12px; }
+  .task-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden;
+  }
+  .task-head {
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    cursor: pointer; background: var(--card); user-select: none;
+  }
+  .task-head .day-badge {
+    flex-shrink: 0; font-family: "JetBrains Mono", monospace; font-weight: 700;
+    font-size: 11px; padding: 4px 8px; background: var(--ink); color: var(--bg);
+    letter-spacing: 0.05em;
+  }
+  .task-head h3 { flex: 1; font-size: 15px; font-weight: 700; }
+  .task-head .chev { color: var(--ink-mute); font-size: 14px; transition: transform 0.2s; }
+  .task-card.open .chev { transform: rotate(90deg); }
+  .task-body { display: none; padding: 0 16px 16px; border-top: 1px dashed var(--ink); padding-top: 14px; margin-top: -1px; }
+  .task-card.open .task-body { display: block; }
+  .task-field { margin-bottom: 12px; }
+  .task-field:last-child { margin-bottom: 0; }
+  .task-field .k {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .task-field .v { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  .task-field.tip { background: #FFF8E8; padding: 10px 12px; border-left: 3px solid var(--accent); }
+  .task-field.tip .v { color: var(--ink); font-family: "Noto Serif SC", serif; font-style: italic; }
+
+  /* 联系人 / 文件 / 风险 / FAQ 共用列表 */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .list-item {
+    padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+  }
+  .list-item .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .list-item .name { font-weight: 700; font-size: 14px; }
+  .list-item .role { font-size: 11px; color: var(--accent); font-weight: 500; }
+  .list-item .desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .list-item .meta { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-mute); margin-top: 4px; }
+
+  /* 风险卡 */
+  .risk-item {
+    border-left: 3px solid var(--accent); padding: 12px 14px; background: var(--card);
+    border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .risk-item .scene { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .risk-item .happened { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; line-height: 1.5; }
+  .risk-item .avoid { font-size: 13px; color: var(--ok); line-height: 1.5; }
+  .risk-item .avoid::before { content: "→ "; font-weight: 700; }
+
+  /* FAQ */
+  .faq-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden;
+  }
+  .faq-q { padding: 12px 14px; cursor: pointer; font-weight: 500; font-size: 14px;
+    display: flex; justify-content: space-between; gap: 10px; user-select: none; }
+  .faq-q .qmark { color: var(--accent); font-family: "Noto Serif SC", serif; font-weight: 900; }
+  .faq-a { display: none; padding: 0 14px 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.6;
+    border-top: 1px dashed var(--ink); padding-top: 12px; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .faq-q .chev { transform: rotate(45deg); }
+  .faq-q .chev { transition: transform 0.2s; color: var(--ink-mute); }
+
+  /* 底部反馈 */
+  .feedback {
+    margin: 32px 24px 24px; padding: 20px; background: var(--ink); color: var(--bg);
+    position: relative; z-index: 1; border-radius: 2px;
+  }
+  .feedback h3 { font-family: "Noto Serif SC", serif; font-size: 18px; margin-bottom: 12px; }
+  .feedback p { font-size: 13px; color: var(--accent-soft); margin-bottom: 16px; line-height: 1.5; }
+  .feedback-btn {
+    display: block; width: 100%; padding: 14px;
+    background: var(--accent); color: white; border: none; border-radius: 2px;
+    font-family: "Noto Sans SC", sans-serif; font-weight: 700; font-size: 15px;
+    cursor: pointer; margin-bottom: 8px;
+  }
+  .feedback-btn.ghost { background: transparent; border: 1px solid var(--bg); color: var(--bg); }
+
+  /* 进度条 */
+  .progress-wrap {
+    position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+    background: var(--bg); border-top: 1px solid var(--line); padding: 12px 24px;
+    z-index: 10; display: flex; align-items: center; gap: 12px;
+  }
+  .progress-track { flex: 1; height: 6px; background: var(--bg-alt); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+  .progress-label { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+
+  /* 锚定区块 */
+  section[id] { scroll-margin-top: 12px; }
+
+  /* 加载入场 */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .rise { animation: rise 0.4s ease both; }
+
+  /* 演示用：AI 生成来源提示 */
+  .ai-source {
+    margin: 0 24px 16px; padding: 10px 12px; background: var(--bg-alt); border-radius: 2px;
+    font-size: 11px; color: var(--ink-mute); display: flex; align-items: center; gap: 8px;
+    position: relative; z-index: 1;
+  }
+  .ai-source .dot {
+    width: 6px; height: 6px; background: var(--ok); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<header class="rise">
+  <div class="tag">交接盒 · HANDOVER BOX</div>
+  <h1 class="title" id="club-name">光影摄影社</h1>
+  <p class="subtitle" id="current-status"></p>
+</header>
+
+<div class="ai-source rise">
+  <span class="dot"></span>
+  本页内容由 AI 根据上一任社长访谈生成 · 用时 12s
+</div>
+
+<div class="notes rise">
+  <div class="label">上一任留给你的 3 句话</div>
+  <div id="notes-body"></div>
+</div>
+
+<button class="cta rise" onclick="document.getElementById('route').scrollIntoView({behavior:'smooth'})">
+  <span>开始接手 · 第一周聚焦</span>
+  <span class="arrow">→</span>
+</button>
+
+<section class="section" id="route">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h2>5 步接手路线</h2>
+  </div>
+  <div class="route" id="route-list"></div>
+</section>
+
+<section class="section" id="tasks">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h2>7 天任务卡</h2>
+  </div>
+  <div class="task-list" id="task-list"></div>
+</section>
+
+<section class="section" id="contacts">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h2>关键联系人</h2>
+  </div>
+  <div class="list" id="contact-list"></div>
+</section>
+
+<section class="section" id="files">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h2>常用文件</h2>
+  </div>
+  <div class="list" id="file-list"></div>
+</section>
+
+<section class="section" id="risks">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h2>避坑提醒</h2>
+  </div>
+  <div class="list" id="risk-list"></div>
+</section>
+
+<section class="section" id="faq">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h2>FAQ</h2>
+  </div>
+  <div class="list" id="faq-list"></div>
+</section>
+
+<div class="feedback">
+  <h3>接手完成？给上一任一个反馈</h3>
+  <p>你的反馈会帮下一届做得更好。也许下一任，就是你交班的对象。</p>
+  <button class="feedback-btn" onclick="handleFeedback('done')">我已完成 5 步接手</button>
+  <button class="feedback-btn ghost" onclick="handleFeedback('share')">转发给下一任</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="progress-label"><span id="progress-num">0</span>/<span id="progress-total">5</span></div>
+</div>
+
+<script>
+const DATA = {
+  "clubName": "正言辩论社",
+  "currentStatus": "换届期，秋季杯赛 6 周后开打，新生训练营 3 周后开课",
+  "previousLeaderNotes": [
+    "训练比比赛重要，比赛比招新重要。这个顺序别搞反。",
+    "新生最容易在第 3 次训练后流失，那次一定要安排资深辩手带打练习赛，光讲理论会跑光。",
+    "和评委老师的关系比和校外辩协的关系更重要，先把校内搞定。"
+  ],
+  "firstWeekFocus": "把训练表、比赛报名、新生名单这三件事接清楚，别先碰章程。",
+  "routeSteps": [
+    { "step": 1, "title": "接管训练表和场地", "summary": "每周二、周四晚训练，确认教室预约延续", "estTime": "Day 1-2" },
+    { "step": 2, "title": "对齐核心 4 个人", "summary": "副社、训练总监、外联、上届队长", "estTime": "Day 2-3" },
+    { "step": 3, "title": "确认秋季杯报名和分组", "summary": "校内杯赛 6 周后开打，名单本周必须交", "estTime": "Day 3-4" },
+    { "step": 4, "title": "敲定新生训练营课表", "summary": "5 周 10 次课，找谁讲、讲什么、谁陪练", "estTime": "Day 4-6" },
+    { "step": 5, "title": "和评委老师们各打一次招呼", "summary": "至少 3 位校内常任评委要在第一周认识", "estTime": "Day 7" }
+  ],
+  "dayTasks": [
+    {
+      "day": "Day 1",
+      "title": "拿到训练教室和场地预约权限",
+      "whyImportant": "训练教室是辩论社的根。每周二四晚的逸夫楼 305 我们用了 4 年，新学期教务系统重置后预约权限可能要重新申请。一旦失去这个教室，训练节奏全乱。",
+      "howToDo": "今天去教务处找张老师（不是窗口工作人员，找她办公室），出示上届的场地使用记录，请她在新学期系统里把权限挂到你名下。",
+      "whoToFind": "教务处 张老师，办公室在行政楼 207。周一到周五上午在，下午经常去开会。",
+      "relatedFiles": "《2024春-场地预约记录截图》在网盘 / 场地 / 文件夹",
+      "previousLeaderTip": "张老师认人不认社团，她记得我是因为我每学期带过点心。第一次见你别空手去。"
+    },
+    {
+      "day": "Day 2",
+      "title": "找训练总监把训练计划接过来",
+      "whyImportant": "训练总监管的是每次训练讲什么、谁带、用什么辩题。这是辩论社最核心的资产，比器材重要 10 倍。",
+      "howToDo": "约赵某某（训练总监）见一次面，要三样东西：① 本学期训练大纲（10 周计划）② 辩题库（去年所有训练用过的辩题）③ 校外比赛辩题预测清单。",
+      "whoToFind": "训练总监：赵某某（备注「辩论-训练-赵」）。她是大三的，比社长还忙。",
+      "relatedFiles": "《训练大纲 2024 秋.docx》《辩题库 v7.xlsx》在网盘 / 训练 / 文件夹",
+      "previousLeaderTip": "赵某某不喜欢被催，你给她一个截止日期她一定会拖。让她自己定时间，她反而会提前给。"
+    },
+    {
+      "day": "Day 3",
+      "title": "确认秋季杯报名名单",
+      "whyImportant": "校秋季杯报名截止本周日。我们要报 2 支队，每队 4 人 + 1 替补。名单一旦交了不能改，选错人整学期被动。",
+      "howToDo": "1. 先看上届四强名单（在归档里），把还在的人列出来；2. 和训练总监对一下本学期训练表现；3. A 队报有经验的，B 队报有潜力的新人——别两队都求稳。",
+      "whoToFind": "训练总监 赵某某 + 上届队长 周某某（已毕业，但微信还在群里，备注「辩论-上届队长」）",
+      "relatedFiles": "《秋季杯报名表》在校学生处网站，需校园网访问",
+      "previousLeaderTip": "周某某虽然毕业了但她每年都会主动来看决赛，你可以请她做新人陪练，她会同意。"
+    },
+    {
+      "day": "Day 4",
+      "title": "敲定新生训练营第一周内容",
+      "whyImportant": "新生流失最严重的是第 1 次和第 3 次训练。第 1 次怕枯燥，第 3 次怕跟不上。这两次必须由社长亲自上，不能甩给别人。",
+      "howToDo": "第 1 次（开学第 2 周）：你来开场 + 一场资深辩手现场表演赛，让新生看到'帅'。第 3 次（开学第 4 周）：分组练习赛，每组配 1 个老队员陪打。",
+      "whoToFind": "副社长 林某某（备注「辩论-副社-林」）排表，资深辩手 3-4 人候补",
+      "relatedFiles": "《新生训练营课表模板》在网盘 / 新生 / 文件夹",
+      "previousLeaderTip": "第 1 次训练别讲理论。讲了一定跑人。讲 30 分钟故事 + 看一场比赛 + 自由提问，效果最好。"
+    },
+    {
+      "day": "Day 5",
+      "title": "和外联组对齐校外资源",
+      "whyImportant": "校外辩协联赛是新人成长最快的渠道。但报名要钱、要协调时间、要协会推荐，需要外联组提前 1 个月准备。",
+      "howToDo": "找外联组长开 30 分钟会，确认：① 本学期想参加哪些校外赛 ② 经费够不够 ③ 协会推荐名额怎么拿。",
+      "whoToFind": "外联组长：吴某某（备注「辩论-外联-吴」），她和市辩协那边很熟",
+      "relatedFiles": "《校外赛事日历》在网盘 / 外联 / 文件夹",
+      "previousLeaderTip": "市辩协的报名费可以申请学校学生处补贴，但要走流程提前 3 周报，吴某某知道流程。"
+    },
+    {
+      "day": "Day 6",
+      "title": "财务对账 + 申请下学期预算",
+      "whyImportant": "辩论社开销集中在校外比赛报名费和评委车马费。学生处下学期预算申请截止月底，错过就只能自己垫。",
+      "howToDo": "把上学期所有支出对一遍，列出本学期预算清单（比赛报名 + 训练物料 + 评委费 + 表彰），找指导老师签字后交学生处。",
+      "whoToFind": "财务 沈某某 + 指导老师 王老师（文学院 312）",
+      "relatedFiles": "《2024春-财务流水》《下学期预算模板》在网盘 / 财务",
+      "previousLeaderTip": "王老师每周三下午有空，其他时间排满了。预算找他签字必须周三去，别赌。"
+    },
+    {
+      "day": "Day 7",
+      "title": "认识 3 位校内常任评委",
+      "whyImportant": "评委决定我们能不能赢校赛。和评委的关系不是请客吃饭，是让他们知道我们是认真训练的，不是临时起意比赛的。",
+      "howToDo": "邮件 + 当面拜访各一次。带本学期训练大纲给他们看，说明白我们想冲什么名次。不要送礼。",
+      "whoToFind": "李教授（哲学系）、陈老师（法学院）、周老师（新闻系）。三个人在校辩论联谊上常做评委。",
+      "relatedFiles": "《校内评委通讯录》在网盘 / 外联 / 文件夹（只在核心成员可见）",
+      "previousLeaderTip": "李教授对学术性辩题感兴趣，陈老师爱看场上反应快的，周老师在意立论结构。和他们聊别一视同仁。"
+    }
+  ],
+  "contacts": [
+    { "name": "林某某", "role": "副社长", "howToReach": "微信群「辩论-核心 8 人」备注「辩论-副社-林」", "note": "排训练表、协调人事，找她不会错" },
+    { "name": "赵某某", "role": "训练总监", "howToReach": "备注「辩论-训练-赵」", "note": "辩题库和训练大纲都在她那" },
+    { "name": "吴某某", "role": "外联组长", "howToReach": "备注「辩论-外联-吴」", "note": "市辩协人脉、校外赛事报名" },
+    { "name": "沈某某", "role": "财务", "howToReach": "备注「辩论-财务-沈」", "note": "每月 10 号对账日" },
+    { "name": "周某某", "role": "上届队长（已毕业）", "howToReach": "群里还在，备注「辩论-上届队长」", "note": "决赛季她一定来，可邀做陪练" },
+    { "name": "王老师", "role": "指导老师", "howToReach": "文学院 312，每周三下午", "note": "签字、推荐信、学院资源" }
+  ],
+  "keyFiles": [
+    { "name": "训练大纲 2024 秋", "location": "网盘 / 训练", "useCase": "每周训练前对照检查" },
+    { "name": "辩题库 v7", "location": "网盘 / 训练", "useCase": "选训练辩题、模拟赛出题" },
+    { "name": "秋季杯报名表", "location": "校学生处网站", "useCase": "每年 9 月填一次" },
+    { "name": "校外赛事日历", "location": "网盘 / 外联", "useCase": "每月初看一次，规划报名" },
+    { "name": "校内评委通讯录", "location": "网盘 / 外联（核心可见）", "useCase": "邀评委、赛前沟通" }
+  ],
+  "riskWarnings": [
+    {
+      "scene": "新生第 3 次训练流失",
+      "whatHappened": "去年第 3 次训练只讲了理论，没安排练习赛，下次来人少了一半。",
+      "howToAvoid": "第 3 次必须有分组练习赛，每组配老队员陪打，让新人有'我也能上场'的感觉。"
+    },
+    {
+      "scene": "比赛报名错过截止",
+      "whatHappened": "前年市辩协春季联赛报名晚了 2 天，那一年我们没参赛，新人士气低到不行。",
+      "howToAvoid": "外联组每月初过一遍校外赛事日历，截止前 2 周开始催名单。"
+    },
+    {
+      "scene": "训练室被借走",
+      "whatHappened": "上学期教务系统出错，305 被分给了话剧社一周，我们临时改去食堂二楼，训练效果打折。",
+      "howToAvoid": "每学期开学第一周亲自去教务处确认场地权限，不要只信系统截图。"
+    },
+    {
+      "scene": "队伍内部矛盾",
+      "whatHappened": "去年秋季杯前 A 队两个主力因为立论分歧训练打架，决赛失利。",
+      "howToAvoid": "比赛前 2 周开始，每次训练后留 15 分钟复盘，矛盾在小的时候解决。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "新人想直接打比赛但水平不够怎么办？",
+      "a": "让他报 B 队替补，至少跟队两次正式赛旁观。直接上场打输了对自信心打击太大，他下学期就不来了。"
+    },
+    {
+      "q": "训练总监和我意见不合怎么办？",
+      "a": "训练上听她的，对外决策听你的。这是上届就定下的规矩。具体到辩题选择、训练节奏，她说了算。"
+    },
+    {
+      "q": "招新没招到目标人数？",
+      "a": "辩论社不靠海报，靠'第一次训练观摩'。让新生先来看一次再决定加不加入，转化率比海报高很多。"
+    },
+    {
+      "q": "校外比赛经费不够？",
+      "a": "三条路：学生处补贴（提前 3 周报，吴某某熟流程）、校友赞助（联系上届队长周某某）、和其他高校组联队（分摊报名费）。"
+    },
+    {
+      "q": "评委对我们队伍有偏见？",
+      "a": "先自查立论和场上表现，再考虑是不是关系问题。多数时候是我们没准备好。真有偏见，让王老师出面，比你出面好。"
+    }
+  ]
+};
+
+function render() {
+  document.getElementById('club-name').textContent = DATA.clubName;
+  document.getElementById('current-status').textContent = DATA.currentStatus;
+
+  // 上一任的话
+  document.getElementById('notes-body').innerHTML =
+    DATA.previousLeaderNotes.map(n => `<p>${n}</p>`).join('');
+
+  // 5 步路线
+  const routeEl = document.getElementById('route-list');
+  routeEl.innerHTML = DATA.routeSteps.map((s, i) => `
+    <div class="route-item" data-step="${i}" onclick="toggleStep(${i})">
+      <div class="step-num">${s.step}</div>
+      <div class="step-body">
+        <h3>${s.title}</h3>
+        <p>${s.summary}</p>
+        <div class="step-time">${s.estTime}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('progress-total').textContent = DATA.routeSteps.length;
+
+  // 任务卡
+  document.getElementById('task-list').innerHTML = DATA.dayTasks.map((t, i) => `
+    <div class="task-card" onclick="toggleTask(this)">
+      <div class="task-head">
+        <div class="day-badge">${t.day}</div>
+        <h3>${t.title}</h3>
+        <span class="chev">›</span>
+      </div>
+      <div class="task-body">
+        <div class="task-field">
+          <div class="k">为什么重要</div>
+          <div class="v">${t.whyImportant}</div>
+        </div>
+        <div class="task-field">
+          <div class="k">现在怎么做</div>
+          <div class="v">${t.howToDo}</div>
+        </div>
+        <div class="task-field">
+          <div class="k">找谁</div>
+          <div class="v">${t.whoToFind}</div>
+        </div>
+        <div class="task-field">
+          <div class="k">相关资料</div>
+          <div class="v">${t.relatedFiles}</div>
+        </div>
+        <div class="task-field tip">
+          <div class="k">上一任提醒</div>
+          <div class="v">${t.previousLeaderTip}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // 联系人
+  document.getElementById('contact-list').innerHTML = DATA.contacts.map(c => `
+    <div class="list-item">
+      <div class="top"><span class="name">${c.name}</span><span class="role">${c.role}</span></div>
+      <div class="desc">${c.note}</div>
+      <div class="meta">${c.howToReach}</div>
+    </div>
+  `).join('');
+
+  // 文件
+  document.getElementById('file-list').innerHTML = DATA.keyFiles.map(f => `
+    <div class="list-item">
+      <div class="top"><span class="name">${f.name}</span></div>
+      <div class="desc">${f.useCase}</div>
+      <div class="meta">${f.location}</div>
+    </div>
+  `).join('');
+
+  // 风险
+  document.getElementById('risk-list').innerHTML = DATA.riskWarnings.map(r => `
+    <div class="risk-item">
+      <div class="scene">${r.scene}</div>
+      <div class="happened">${r.whatHappened}</div>
+      <div class="avoid">${r.howToAvoid}</div>
+    </div>
+  `).join('');
+
+  // FAQ
+  document.getElementById('faq-list').innerHTML = DATA.faq.map(f => `
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><span><span class="qmark">Q. </span>${f.q}</span><span class="chev">+</span></div>
+      <div class="faq-a">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+const completedSteps = new Set();
+function toggleStep(i) {
+  event.stopPropagation();
+  const el = document.querySelector(`[data-step="${i}"]`);
+  if (completedSteps.has(i)) {
+    completedSteps.delete(i);
+    el.classList.remove('done');
+  } else {
+    completedSteps.add(i);
+    el.classList.add('done');
+  }
+  const pct = (completedSteps.size / DATA.routeSteps.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-num').textContent = completedSteps.size;
+}
+function toggleTask(el) { el.classList.toggle('open'); }
+function toggleFaq(el) { el.classList.toggle('open'); }
+function handleFeedback(type) {
+  if (type === 'done') {
+    alert('已记录！这条反馈会发送给上一任社长。\n（演示用提示：真实版本会写入数据库或发送通知）');
+  } else {
+    if (navigator.share) {
+      navigator.share({ title: '光影摄影社 · 交接盒', text: '我刚接手社长，把这个交接页传给你', url: location.href });
+    } else {
+      navigator.clipboard?.writeText(location.href);
+      alert('链接已复制，发给下一任就行');
+    }
+  }
+}
+
+render();
+</script>
+</body>
+</html>

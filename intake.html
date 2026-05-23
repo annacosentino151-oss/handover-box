@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交接表 · 光影摄影社</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0E6; --bg-alt: #EBE3D3; --ink: #1A1714;
+    --ink-soft: #4A4238; --ink-mute: #8B7F6E;
+    --accent: #C8553D; --accent-soft: #E8A598;
+    --line: #1A1714; --card: #FFFCF5; --hand: #2A4858;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--ink); font-family: "Noto Sans SC", sans-serif; }
+  body { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 100px; position: relative; }
+  body::before {
+    content: ""; position: fixed; inset: 0; max-width: 480px; margin: 0 auto;
+    background-image: radial-gradient(rgba(26,23,20,0.04) 1px, transparent 1px);
+    background-size: 16px 16px; pointer-events: none; z-index: 0;
+  }
+
+  header { padding: 28px 24px 20px; position: relative; z-index: 1; border-bottom: 1px solid var(--line); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute); text-transform: uppercase; margin-bottom: 12px; }
+  .tag::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  h1 { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 28px; line-height: 1.2; }
+  .meta { color: var(--ink-soft); font-size: 13px; margin-top: 8px; }
+  .meta b { color: var(--ink); }
+
+  .intro {
+    margin: 20px 24px; padding: 14px 16px; background: var(--bg-alt); border-radius: 2px;
+    font-size: 13px; color: var(--ink-soft); line-height: 1.6; position: relative; z-index: 1;
+  }
+  .intro b { color: var(--ink); }
+
+  .questions { padding: 12px 24px 20px; position: relative; z-index: 1; }
+  .q-item {
+    margin-bottom: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden;
+  }
+  .q-num {
+    display: inline-block; padding: 4px 10px; background: var(--ink); color: var(--bg);
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+  }
+  .q-head { padding: 14px 16px 10px; }
+  .q-text { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; margin-top: 10px; }
+  .q-answer {
+    padding: 0 16px 16px; font-family: "Caveat", "Noto Serif SC", cursive;
+    font-size: 19px; line-height: 1.5; color: var(--hand);
+    border-top: 1px dashed var(--ink-mute); padding-top: 12px;
+    background: repeating-linear-gradient(transparent, transparent 27px, rgba(42,72,88,0.08) 27px, rgba(42,72,88,0.08) 28px);
+  }
+  .q-answer::before {
+    content: "✎"; display: inline-block; margin-right: 8px; color: var(--accent); font-family: serif;
+  }
+
+  .footer-action {
+    margin: 28px 24px 0; position: relative; z-index: 1;
+  }
+  .gen-btn {
+    width: 100%; padding: 18px; background: var(--accent); color: white; border: none;
+    font-family: "Noto Sans SC", sans-serif; font-weight: 700; font-size: 16px;
+    cursor: pointer; box-shadow: 4px 4px 0 var(--ink); border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .gen-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .gen-btn .icon { font-size: 18px; }
+  .gen-note {
+    margin-top: 12px; padding: 12px; background: var(--bg-alt); border-radius: 2px;
+    font-size: 12px; color: var(--ink-mute); text-align: center; line-height: 1.6;
+  }
+
+  /* 生成中态 */
+  .gen-btn.loading { background: var(--ink-soft); cursor: wait; }
+  .gen-btn.loading .icon { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 完成态 */
+  .gen-btn.done { background: var(--hand); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">交接表 · INTAKE FORM</div>
+  <h1>上一任填的 8 个问题</h1>
+  <div class="meta">填写人：<b>张某某（上一任社长）</b> · 用时 23 分钟 · 字数 1,820</div>
+</header>
+
+<div class="intro">
+  这 8 个问题不是<b>请你写一份交接文档</b>，而是<b>访谈式提问</b>。<br>
+  心理门槛低 10 倍，但拿到的内容质量高 10 倍。
+</div>
+
+<div class="questions" id="ql"></div>
+
+<div class="footer-action">
+  <button class="gen-btn" id="genBtn" onclick="simulate()">
+    <span class="icon">✨</span>
+    <span class="label">让 AI 整理成新社长的接手页</span>
+  </button>
+  <div class="gen-note">
+    演示用：实际会调用 Claude API，约 12 秒生成完整交接页
+  </div>
+</div>
+
+<script>
+const QS = [
+  { q: "这个社团是干什么的？",
+    a: "光影摄影社，60 多人，主要做外拍、影展、新生招新。资深成员大三大四多。我们和视协、传媒社关系好，和广告社一般。" },
+  { q: "新社长第一周最该做什么？",
+    a: "三件事：一是把器材清一遍，丢东西比什么都麻烦；二是和副社长陈某某、指导老师刘老师各喝一次咖啡；三是把公众号、网盘、群管理员都过户。别上来就改章程，没人记着这事。" },
+  { q: "本学期最重要的 3 个活动是什么？",
+    a: "招新外拍（开学第 3 周，最重要！）、期中影展（11 月初）、和视协的联合外拍（12 月，跨社活动要提前 14 天报学生处）。" },
+  { q: "必须认识哪些人？",
+    a: "副社长陈某某（什么都问她，比我清楚）、器材组长王某某（钥匙在他那）、宣传组长李某某（公众号她管）、财务小李（每月 5 号提醒她对账）、指导老师刘老师（签字盖章找他，事前沟通比事后好）。" },
+  { q: "最常用的文件/表格在哪里？",
+    a: "器材登记表 v3 在社团网盘 / 器材管理；财务流水是腾讯文档，链接在交接群置顶；宣传日历模板和外拍场地评估也都在网盘。" },
+  { q: "你踩过哪些坑？",
+    a: "1）佳能 24-70 镜头借给视协一周没还到现在，外借必须签纸质单。2）去年江边外拍报名 18 人到 6 人，前一晚必须群里点名。3）维修费 800 块没要发票被刘老师退回我自己垫了。4）有一次跨社活动没提前 7 天报学生处被叫停。" },
+  { q: "哪些时间节点不能错过？",
+    a: "开学第 1 周搞定换届公告，第 3 周招新外拍，11 月初影展，12 月跨社活动。校内活动提前 7 天报备，校外 14 天，财务月底前必须对完账。" },
+  { q: "如果只留 3 句话，你会说什么？",
+    a: "别一上来就改章程，先把器材清点完。外拍前一晚一定再发一次群消息确认人数。财务的事不要拖到学期末，活动当天就让小李对账。" }
+];
+
+document.getElementById('ql').innerHTML = QS.map((item, i) => `
+  <div class="q-item">
+    <div class="q-head">
+      <span class="q-num">Q ${String(i+1).padStart(2,'0')}</span>
+      <div class="q-text">${item.q}</div>
+    </div>
+    <div class="q-answer">${item.a}</div>
+  </div>
+`).join('');
+
+function simulate() {
+  const btn = document.getElementById('genBtn');
+  if (btn.classList.contains('loading') || btn.classList.contains('done')) return;
+  btn.classList.add('loading');
+  const label = btn.querySelector('.label');
+  const steps = ['正在调用 Claude...', '抽取关键事实...', '生成 5 步路线...', '生成 7 天任务卡...', '整理避坑提醒...'];
+  let i = 0;
+  label.textContent = steps[0];
+  const timer = setInterval(() => {
+    i++;
+    if (i < steps.length) {
+      label.textContent = steps[i];
+    } else {
+      clearInterval(timer);
+      btn.classList.remove('loading');
+      btn.classList.add('done');
+      btn.querySelector('.icon').textContent = '✓';
+      label.textContent = '生成完成 · 点此查看新社长视角';
+      btn.onclick = () => {
+        // 演示模式：跳到主页面（同目录下的 index.html）
+        location.href = 'index.html';
+      };
+    }
+  }, 2400);
+}
+</script>
+</body>
+</html>
